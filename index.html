@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 台中四天三夜家庭旅行規劃｜互動地圖與智慧行程表</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <h1>🚄 2027 台中四天三夜家庭旅行規劃</h1>
+        <div class="subtitle">民國 116 年 1/27（三）～ 1/30（六）｜台東→高雄→高鐵臺中｜爸爸・媽媽・兒子（大眾運輸＋計程車）</div>
+      </div>
+      <div class="header-actions">
+        <button id="btnTransitModal" class="btn btn-transit-top" title="比較台鐵台東↔新左營＋高鐵左營↔台中黃金轉乘班次">🚄 雙鐵班次搭配</button>
+        <button id="btnRainMode" class="btn btn-ghost btn-rain" title="高亮度顯示室內景點與雨天備案">☔ 雨天備案模式</button>
+        <button id="btnAddSpot" class="btn btn-ghost">＋ 新增自訂景點</button>
+        <button id="btnShareLink" class="btn btn-ghost">🔗 複製分享連結</button>
+        <button id="btnCopyLine" class="btn btn-ghost">💬 複製 LINE 行程</button>
+        <button id="btnPrint" class="btn btn-ghost">🖨️ 列印行程</button>
+        <button id="btnReset" class="btn btn-ghost">↺ 重設預設</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="control-bar">
+    <div class="control-group">
+      <label for="hotelSelect">🏨 預設住宿區域：</label>
+      <select id="hotelSelect"></select>
+    </div>
+    <button id="transitSummaryPill" class="transit-pill-btn" title="點擊切換台鐵＋高鐵去回程班次"></button>
+    <div class="control-group">
+      <label for="arriveTime">🚄 1/27 到台中：</label>
+      <input id="arriveTime" type="time" value="12:15" />
+    </div>
+    <div class="control-group">
+      <label for="departTime">🚄 1/30 離台中：</label>
+      <input id="departTime" type="time" value="15:50" />
+    </div>
+    <div id="hotelProsText" class="hotel-pros"></div>
+  </section>
+
+  <nav class="mobile-tabs">
+    <button class="mobile-tab active" data-target="panel-spots">📍 熱門景點</button>
+    <button class="mobile-tab" data-target="panel-map">🗺️ 互動地圖</button>
+    <button class="mobile-tab" data-target="panel-itinerary">📅 四天行程</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- Left Column: Google Popular Spots -->
+    <section id="panel-spots" class="panel mobile-active">
+      <div class="panel-header">
+        <h2 class="panel-title">📍 台中 Google 熱門景點清單</h2>
+        <span id="spotCountLabel" style="font-size:0.78rem;color:#64748b;font-weight:700;"></span>
+      </div>
+      <div class="filter-box">
+        <input id="searchInput" class="search-input" type="search" placeholder="搜尋景點、美食、綠美圖、恐龍、夜市..." />
+        <div id="categoryChips" class="chip-row"></div>
+        <div class="chip-row">
+          <button class="chip chip-sub active" data-scope="all">全部範圍</button>
+          <button class="chip chip-sub" data-scope="city">市區核心</button>
+          <button class="chip chip-sub" data-scope="suburb">近郊半日遊</button>
+          <button class="chip chip-sub" data-scope="selected">僅看已勾選</button>
+          <button class="chip chip-sub" data-scope="wished">⭐ 家人許願</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="rain-banner">
+          ☔ <strong>雨天備案模式已開啟：</strong>已高亮度標示所有「室內不怕雨」景點（如綠美圖、科博館、國漫館、國美館、LaLaport、歌劇院、宮原眼科、寶熊漁樂碼頭），戶外景點已淡化顯示。
+        </div>
+        <div id="spotsList"></div>
+      </div>
+    </section>
+
+    <!-- Middle Column: Interactive Map + Route Insights -->
+    <section id="panel-map" class="panel">
+      <div class="map-toolbar">
+        <div id="mapDayPills" class="day-filter-pills"></div>
+        <button id="btnFitMap" class="btn btn-outline btn-sm">🎯 置中全覽</button>
+      </div>
+      <div id="map"></div>
+      <div class="route-advice-box">
+        <h4>
+          <span>🧭 智慧路線順路度與交通建議</span>
+          <span id="routeModeTag" style="font-size:0.74rem;font-weight:600;color:#64748b;"></span>
+        </h4>
+        <ul id="routeAdviceList" class="advice-list"></ul>
+      </div>
+    </section>
+
+    <!-- Right Column: Auto + Editable 4-Day Itinerary -->
+    <section id="panel-itinerary" class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">📅 四天智慧行程表</h2>
+        <button id="btnAutoOptimize" class="btn btn-accent btn-sm" title="依已勾選景點重新智慧分日與排最順順序">✨ 自動重排最順</button>
+      </div>
+      <div class="summary-strip">
+        <div class="summary-card">
+          <div id="sumSpots" class="val">0 站</div>
+          <div class="lbl">已排入景點</div>
+        </div>
+        <div class="summary-card">
+          <div id="sumTicket" class="val">$0</div>
+          <div class="lbl">預估門票（2大1小）</div>
+        </div>
+        <div class="summary-card">
+          <div id="sumTaxi" class="val">$0</div>
+          <div class="lbl">預估市區車資（搭計程車上限）</div>
+        </div>
+      </div>
+      <div id="itineraryBody" class="panel-body"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Transit (TRA + HSR) Planner -->
+  <div id="transitModal" class="modal-backdrop">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>🚄 臺東 ↔ 新左營（台鐵）＋ 左營 ↔ 臺中（高鐵）黃金轉乘班次</h3>
+        <button class="btn btn-sm btn-outline" id="closeTransitModal">✕ 關閉</button>
+      </div>
+      <div id="transitModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Spot Detail -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="detailTitle">景點詳情</h3>
+        <button class="btn btn-sm btn-outline" id="closeDetailModal">✕ 關閉</button>
+      </div>
+      <div id="detailBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Spot -->
+  <div id="addSpotModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>＋ 新增自訂景點或美食</h3>
+        <button class="btn btn-sm btn-outline" id="closeAddModal">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <form id="addSpotForm">
+          <div class="form-field">
+            <label for="newName">地點名稱 *</label>
+            <input id="newName" required placeholder="例如：屋馬燒肉、春水堂創始店、草悟廣場..." />
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="newCategory">分類</label>
+              <select id="newCategory">
+                <option value="family">🦖 親子科普與體驗</option>
+                <option value="culture">🌿 文創散步與公園</option>
+                <option value="food">🍜 必吃美食與夜市</option>
+                <option value="indoor">☔ 室內雨備與商場</option>
+                <option value="suburb">🚲 近郊半日遊</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="newAreaPreset">所在區域（自動帶入地圖座標）</label>
+              <select id="newAreaPreset">
+                <option value="west|西區・草悟道|24.1490|120.6635">西區・草悟道／審計周邊</option>
+                <option value="shuinan|西屯・綠美圖／逢甲|24.1810|120.6490">西屯・水湳／綠美圖／逢甲</option>
+                <option value="central|中區・台中車站|24.1385|120.6830">中區・台中車站／宮原周邊</option>
+                <option value="hsr|南屯・高鐵周邊|24.1280|120.6250">南屯／高鐵台中站周邊</option>
+                <option value="north_suburb|近郊・北屯潭子豐原|24.2200|120.7100">近郊・北屯／潭子／豐原</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="newDuration">建議停留（小時）</label>
+              <input id="newDuration" type="number" step="0.5" min="0.5" max="6" value="1.5" />
+            </div>
+            <div class="form-field">
+              <label for="newBestSlot">建議時段</label>
+              <select id="newBestSlot">
+                <option value="any">不限時段</option>
+                <option value="morning">上午適合</option>
+                <option value="afternoon">下午適合</option>
+                <option value="sunset">傍晚夕陽</option>
+                <option value="evening">晚上／夜市</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="newTicketAdult">成人票價（元，免費填 0）</label>
+              <input id="newTicketAdult" type="number" min="0" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="newIndoor">是否為室內雨天備案</label>
+              <select id="newIndoor">
+                <option value="true">是（室內不怕雨）</option>
+                <option value="false">否（戶外為主）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="newDesc">簡介／備註</label>
+            <textarea id="newDesc" rows="2" placeholder="想吃的招牌菜、注意事項或家人想去的理由..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+            <button type="button" class="btn btn-outline" id="cancelAddModal">取消</button>
+            <button type="submit" class="btn btn-primary">儲存並加入行程</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="data/spots.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
