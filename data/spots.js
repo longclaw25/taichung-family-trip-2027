@@ -62,6 +62,90 @@ window.TRIP_CONFIG = {
     { id: "food", label: "必吃美食與夜市", icon: "🍜" },
     { id: "indoor", label: "室內雨備與商場", icon: "☔" },
     { id: "suburb", label: "近郊半日遊", icon: "🚲" }
+  ],
+  zones: [
+    {
+      id: "shuinan",
+      name: "水湳・七期・逢甲圈",
+      icon: "🏛️",
+      tagline: "綠美圖、中央公園、國家歌劇院、秋紅谷、逢甲夜市",
+      rideTip: "區內點對點步行或計程車 5–10 分鐘，超順路！"
+    },
+    {
+      id: "west",
+      name: "草悟道・西區文創圈",
+      icon: "🌿",
+      tagline: "科博館、審計新村、國家漫畫博物館、國美館、PARK2",
+      rideTip: "沿草悟道步行＋短程公車即可串聯整天"
+    },
+    {
+      id: "central",
+      name: "台中車站・中區美食圈",
+      icon: "🍜",
+      tagline: "宮原眼科、臺中驛鐵道園區、第二市場、LaLaport、一中街",
+      rideTip: "古蹟、商場與百年美食全在步行 5–12 分鐘內"
+    },
+    {
+      id: "hsr",
+      name: "南屯・近高鐵圈",
+      icon: "🌈",
+      tagline: "彩虹眷村（距高鐵臺中站僅 10 分鐘車程）",
+      rideTip: "最適合安排在 Day 1 抵達或 Day 4 搭高鐵前順遊！"
+    },
+    {
+      id: "suburb",
+      name: "近郊半日遊圈",
+      icon: "🚲",
+      tagline: "高美濕地夕陽、寶熊漁樂碼頭、紙箱王、后豐鐵馬道",
+      rideTip: "距市區約 20–45 分鐘車程，建議安排在全日 Day 2 或 Day 3"
+    }
+  ],
+  templates: [
+    {
+      id: "classic-family",
+      badge: "⭐ 最多家庭選擇",
+      title: "經典親子必去版",
+      subtitle: "綠美圖＋科博館＋國漫館＋逢甲夜市，動靜皆宜零雷區",
+      hotelId: "caowudao",
+      outboundId: "out-306",
+      inboundId: "in-317",
+      dayBuckets: {
+        1: ["rainbow-village", "miyahara", "yizhong"],
+        2: ["green-museumbrary", "central-park", "ntt", "fengjia"],
+        3: ["nmns", "calligraphy-greenway", "shenji"],
+        4: ["second-market", "ntmc"]
+      }
+    },
+    {
+      id: "arch-slow",
+      badge: "🏛️ 質感建築慢旅",
+      title: "綠美圖美學慢遊版",
+      subtitle: "每天只排 2–3 站、大量留白，品味建築、公園與夕陽",
+      hotelId: "fengjia",
+      outboundId: "out-304",
+      inboundId: "in-323",
+      dayBuckets: {
+        1: ["ntt", "maple-garden", "fengjia"],
+        2: ["green-museumbrary", "central-park"],
+        3: ["ntmofa", "shenji", "gaomei"],
+        4: ["taichung-station", "miyahara"]
+      }
+    },
+    {
+      id: "rainy-indoor",
+      badge: "☔ 全室內不怕雨",
+      title: "雨天室內無憂版",
+      subtitle: "全數精選高評價室內展館、觀光工廠與日系商場，風雨無阻",
+      hotelId: "station",
+      outboundId: "out-306",
+      inboundId: "in-317",
+      dayBuckets: {
+        1: ["miyahara", "lalaport"],
+        2: ["green-museumbrary", "ntt"],
+        3: ["nmns", "ntmofa", "ntmc"],
+        4: ["second-market", "okuma"]
+      }
+    }
   ]
 };
 
